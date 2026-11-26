@@ -1,22 +1,31 @@
 # Cloud Security & Identity — Microsoft Entra ID
 
+[![PowerShell 7+](https://img.shields.io/badge/PowerShell-7%2B-5391FE?logo=powershell&logoColor=white)](https://learn.microsoft.com/powershell/)
+[![Microsoft Entra ID](https://img.shields.io/badge/Microsoft-Entra_ID-0078D4?logo=microsoft&logoColor=white)](https://learn.microsoft.com/entra/identity/)
+[![Microsoft Graph](https://img.shields.io/badge/Microsoft_Graph-Read--only-00A4EF?logo=microsoft&logoColor=white)](https://learn.microsoft.com/graph/)
+[![Conditional Access](https://img.shields.io/badge/Conditional_Access-Report--only-5A5A5A?logo=microsoft&logoColor=white)](https://learn.microsoft.com/entra/identity/conditional-access/overview)
+
 Laboratorio de identidade em nuvem voltado a fundamentos de IAM para nivel junior: usuarios e grupos, MFA, Conditional Access e auditoria de sign-ins com Microsoft Graph.
 
 ## Arquitetura
 
 ![Arquitetura do laboratorio](docs/architecture.jpg)
 
+O diagrama representa os cenarios de acesso. Neste laboratorio, Conditional Access permanece em modo report-only e sua avaliacao nao bloqueia o acesso.
+
 ```text
-+--------------------------+
-| Administrador do tenant  |
-| MFA habilitado           |
-+------------+-------------+
-             | Portal / Microsoft Graph
++--------------------------+       +---------------------------+
+| Administrador do tenant  |       | Conta de emergencia       |
+| MFA habilitado           |       | Excluida das politicas    |
++------------+-------------+       +---------------------------+
+             | Portal administrativo
              v
-+------------+-------------+
-| Microsoft Entra ID       |
++------------+-------------+ <----- Microsoft Graph (somente leitura)
+| Microsoft Entra ID       |        Politicas e sign-in logs
 | Usuarios e grupos        |
+| Registro de MFA          |
 | Conditional Access       |
+| (report-only)            |
 | Sign-in e audit logs     |
 +------------+-------------+
              |
@@ -25,6 +34,7 @@ Laboratorio de identidade em nuvem voltado a fundamentos de IAM para nivel junio
       v             v
  Aplicacao SaaS   Cliente remoto
  MFA + policy     MFA + policy
+ (testes de autenticacao interativa)
 ```
 
 O laboratorio usa um tenant de desenvolvimento ou de avaliacao autorizado. A aplicacao das politicas deve ser feita em modo report-only e validada com uma conta de teste antes de qualquer bloqueio. Mantenha uma conta de emergencia excluida das politicas e protegida por credenciais independentes.
@@ -47,7 +57,7 @@ O coletor [`scripts/Export-EntraEvidence.ps1`](scripts/Export-EntraEvidence.ps1)
 
 Requisitos:
 
-- Windows PowerShell 7 ou PowerShell 7;
+- PowerShell 7 ou superior no Windows;
 - modulo `Microsoft.Graph.Authentication`;
 - modulo `Microsoft.Graph.Identity.SignIns`;
 - tenant com permissao para consultar logs;
@@ -83,13 +93,21 @@ Retencao e acesso aos logs dependem da licenca, configuracao e permissao do tena
 
 ## Evidencia visual
 
-Adicione capturas do tenant apos a execucao dos testes:
+As capturas abaixo documentam a conta de teste, a politica de Conditional Access e o resultado do sign-in:
 
-- `docs/entra-users-mfa.png` — usuario de teste, metodos MFA e identificadores sensiveis ocultos;
-- `docs/conditional-access-report-only.png` — politica em report-only e escopo aplicado;
-- `docs/sign-in-logs.png` — sign-in de teste e resultado da avaliacao.
+### Usuario de teste e MFA
 
-As capturas publicadas em `docs/` ocultam identificadores de conta e tenant, enderecos, IDs e valores de metodos de recuperacao. As imagens originais fornecidas ficam em `evidence/imagens/`, ignoradas pelo Git.
+![Conta de teste sem funcao administrativa e metodos MFA registrados](docs/entra-users-mfa.png)
+
+### Conditional Access em report-only
+
+![Politica Conditional Access em report-only e escopo aplicado](docs/conditional-access-report-only.png)
+
+### Sign-in e avaliacao da politica
+
+![Sign-in de teste e resultado da avaliacao de Conditional Access](docs/sign-in-logs.png)
+
+As capturas em `docs/` ocultam identificadores de conta e tenant, enderecos, IDs e valores de metodos de recuperacao. Confirme que os nomes visiveis sao aliases do laboratorio antes de publicar. Mantenha no GitHub somente essas versoes sanitizadas; as imagens originais em `evidence/imagens/` sao ignoradas pelo Git.
 
 ## Estrutura
 
