@@ -107,7 +107,7 @@ As capturas abaixo documentam a conta de teste, a politica de Conditional Access
 
 ![Sign-in de teste e resultado da avaliacao de Conditional Access](docs/sign-in-logs.png)
 
-As capturas em `docs/` ocultam identificadores de conta e tenant, enderecos, IDs e valores de metodos de recuperacao. Confirme que os nomes visiveis sao aliases do laboratorio antes de publicar. Mantenha no GitHub somente essas versoes sanitizadas; as imagens originais em `evidence/imagens/` sao ignoradas pelo Git.
+As capturas em `docs/` ocultam identificadores de conta e tenant, enderecos, IDs e valores de metodos de recuperacao. 
 
 ## Estrutura
 
